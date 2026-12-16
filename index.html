@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Happy 19th BAOBAO!!</title>
+
+  <!-- Google Fonts: Semi-handwritten 'Caveat' & 'Patrick Hand' paired with soft 'Quicksand' -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Patrick+Hand&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Canvas Confetti for the Cake Celebration -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pastel: {
+              bg: '#FFF5F7',
+              light: '#FFE4E9',
+              pink: '#FFD1DC',
+              blush: '#F8BBD0',
+              rose: '#C26D82',
+              deep: '#9E4D63',
+              cream: '#FFFDF9',
+              gold: '#D4AF37',
+              goldLight: '#F3E5AB'
+            }
+          },
+          fontFamily: {
+            handwriting: ['"Caveat"', 'cursive'],
+            note: ['"Patrick Hand"', 'cursive'],
+            sans: ['"Quicksand"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       CUSTOM STYLES & ANIMATIONS
+       ========================================================================== */
+    :root {
+      --pastel-bg: #FFF5F7;
+      --pastel-pink: #FFD1DC;
+      --pastel-blush: #F8BBD0;
+      --dusty-rose: #C26D82;
+      --champagne-gold: #D4AF37;
+      --soft-cream: #FFFDF9;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(180deg, #FFF5F7 0%, #FFE8EE 50%, #FFF5F7 100%);
+      color: #5C3A45;
+      font-family: 'Quicksand', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Floating Petals Background */
+    .petal {
+      position: fixed;
+      top: -10%;
+      background: radial-gradient(circle at 30% 30%, #FFE4E9, #F8BBD0);
+      border-radius: 150% 0 150% 0;
+      opacity: 0.65;
+      pointer-events: none;
+      z-index: 1;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg) translateX(0px);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.7;
+      }
+      85% {
+        opacity: 0.6;
+      }
+      100% {
+        transform: translateY(110vh) rotate(360deg) translateX(35px);
+        opacity: 0;
+      }
+    }
+
+    /* Gentle Floating Animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    /* Wrong Password Shake */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* ==========================================================================
+       STAGE 1: 3D GARDEN GATE ANIMATION
+       ========================================================================== */
+    .gate-perspective {
+      perspective: 1400px;
+    }
+
+    .gate-wing-left {
+      transform-origin: left center;
+      transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .gate-wing-right {
+      transform-origin: right center;
+      transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .gate-open .gate-wing-left {
+      transform: rotateY(-108deg);
+    }
+
+    .gate-open .gate-wing-right {
+      transform: rotateY(108deg);
+    }
+
+    .padlock-shackle {
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .padlock-unlocked .padlock-shackle {
+      transform: translateY(-10px) rotate(-12deg);
+    }
+
+    /* ==========================================================================
+       STAGE TRANSITIONS
+       ========================================================================== */
+    .stage-section {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .stage-section.active {
+      display: flex;
+    }
+
+    .stage-section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       STAGE 2: INTERACTIVE ENVELOPE & LETTER
+       ========================================================================== */
+    .envelope-wrapper {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s linear 0.35s;
+      z-index: 30;
+    }
+
+    .envelope-wrapper.opened .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 5;
+    }
+
+    .wax-seal {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .envelope-wrapper.opened .wax-seal {
+      opacity: 0;
+      transform: scale(0.6);
+      pointer-events: none;
+    }
+
+    .letter-card {
+      transition: all 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       STAGE 3: POLAROID GALLERY CARDS
+       ========================================================================== */
+    .polaroid-card {
+      background: #FFFDF9;
+      padding: 14px 14px 22px 14px;
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(194, 109, 130, 0.14);
+      border: 1px solid rgba(248, 187, 208, 0.6);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .polaroid-card:hover {
+      transform: translateY(-6px) rotate(0deg) !important;
+      box-shadow: 0 18px 36px rgba(194, 109, 130, 0.22);
+    }
+
+    /* ==========================================================================
+       STAGE 4: 19TH BIRTHDAY CAKE & CANDLE FLAMES
+       ========================================================================== */
+    .candle-flame {
+      width: 14px;
+      height: 24px;
+      background: radial-gradient(ellipse at bottom, #FFF9C4 0%, #FFD54F 45%, #FF8A65 85%, transparent 100%);
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      box-shadow: 0 0 14px #FFD54F, 0 0 28px rgba(255, 183, 77, 0.7);
+      transform-origin: center bottom;
+      animation: flicker 0.9s infinite alternate ease-in-out;
+      cursor: pointer;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .candle-flame.delay {
+      animation-delay: 0.35s;
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(1) rotate(-2deg); opacity: 0.95; }
+      50% { transform: scale(1.06, 0.94) rotate(2deg); opacity: 1; }
+      100% { transform: scale(0.96, 1.05) rotate(-1deg); opacity: 0.9; }
+    }
+
+    .candle-flame.blown-out {
+      animation: none;
+      opacity: 0 !important;
+      transform: scale(0) translateY(-8px) !important;
+      pointer-events: none;
+    }
+
+    /* Smoke Puff when blown out */
+    .smoke-puff {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: rgba(200, 190, 195, 0.65);
+      border-radius: 50%;
+      filter: blur(3px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes riseSmoke {
+      0% {
+        opacity: 0.75;
+        transform: translateY(0) scale(0.7);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-42px) translateX(10px) scale(2.2);
+      }
+    }
+
+    .smoke-active {
+      animation: riseSmoke 1.6s ease-out forwards;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFF5F7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #F8BBD0;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="relative selection:bg-pastel-pink selection:text-pastel-deep">
+
+  <!-- Container for Soft Falling Petals -->
+  <div id="petals-container" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       FLOATING / COLLAPSIBLE CUSTOM AUDIO SOUNDTRACK BAR
+       HOW TO ADD YOUR AUDIO FILE:
+       1. Place your audio file (`song.mp3`) in the exact same folder as this HTML file.
+       2. If your file has a different name or format (like `music.m4a` or `song.wav`),
+          update `src="song.mp3"` on the <audio> element below!
+       ======================================================================== -->
+  <audio id="bg-music" src="song.mp3" loop preload="auto"></audio>
+
+  <header class="fixed top-3 right-3 left-3 sm:left-auto sm:w-80 z-40">
+    <div class="bg-pastel-cream/90 backdrop-blur-md border border-pastel-blush/80 rounded-2xl shadow-lg shadow-pastel-rose/10 overflow-hidden transition-all duration-300">
+      <!-- Header Toggle Bar -->
+      <button
+        id="music-toggle-btn"
+        type="button"
+        class="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-pastel-light/50 transition-colors"
+        aria-expanded="true"
+      >
+        <div class="flex items-center gap-2.5">
+          <span id="music-status-dot" class="w-2.5 h-2.5 rounded-full bg-pastel-rose"></span>
+          <span class="text-xs font-semibold tracking-wide text-pastel-deep">
+            Rachel's Birthday Song ♪
+          </span>
+        </div>
+        <span id="music-toggle-icon" class="text-xs font-bold text-pastel-rose px-2 py-0.5 rounded-full bg-pastel-light">
+          Hide
+        </span>
+      </button>
+
+      <!-- Collapsible Custom Audio Player Body -->
+      <div id="audio-player-body" class="px-3.5 pb-3 pt-1 transition-all duration-300">
+        <div class="rounded-xl bg-pastel-light/70 border border-pastel-pink/60 p-2.5 flex items-center gap-3">
+          <!-- Play / Pause Button -->
+          <button
+            id="audio-play-btn"
+            type="button"
+            class="w-9 h-9 rounded-full bg-gradient-to-br from-pastel-rose to-pastel-deep text-white flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-transform shrink-0"
+            aria-label="Play or pause birthday song"
+          >
+            <span id="audio-play-icon" class="text-xs font-bold ml-0.5">▶</span>
+          </button>
+
+          <!-- Progress Bar & Time Display -->
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-pastel-deep mb-1">
+              <span id="audio-status-text" class="truncate">Ready to play </span>
+              <span id="audio-time-display" class="text-pastel-rose shrink-0 ml-2">0:00 / 0:00</span>
+            </div>
+            <div
+              id="audio-progress-bar"
+              class="w-full h-2 bg-pastel-cream rounded-full overflow-hidden cursor-pointer border border-pastel-pink/60"
+              role="slider"
+              aria-label="Seek audio position"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              tabindex="0"
+            >
+              <div
+                id="audio-progress-fill"
+                class="h-full w-0 bg-gradient-to-r from-pastel-blush to-pastel-rose rounded-full transition-all duration-150"
+              ></div>
+            </div>
+          </div>
+        </div>
+        <p class="text-[11px] text-pastel-rose/80 text-center mt-1.5 font-medium">
+          Starts automatically when you unlock the gate
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Subtle Wonderland Progress Breadcrumb (Hidden on Gate screen) -->
+  <nav
+    id="wonderland-nav"
+    class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-30 bg-pastel-cream/90 backdrop-blur-md border border-pastel-blush rounded-full px-4 py-2 shadow-md shadow-pastel-rose/10"
+    aria-label="Wonderland Journey Steps"
+  >
+    <div class="flex items-center gap-2 sm:gap-3 text-xs font-semibold text-pastel-rose">
+      <button onclick="goToStage('stage-note')" data-nav="stage-note" class="nav-pill px-3 py-1 rounded-full transition-colors">
+        1. The Letter
+      </button>
+      <span class="opacity-40">•</span>
+      <button onclick="goToStage('stage-gallery')" data-nav="stage-gallery" class="nav-pill px-3 py-1 rounded-full transition-colors">
+        2. Memories
+      </button>
+      <span class="opacity-40">•</span>
+      <button onclick="goToStage('stage-cake')" data-nav="stage-cake" class="nav-pill px-3 py-1 rounded-full transition-colors">
+        3. Make a Wish
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       MAIN CONTENT CONTAINER
+       ======================================================================== -->
+  <main class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 pt-36 pb-24 sm:pt-28">
+
+    <!-- ======================================================================
+         STAGE 1: THE LOCKED GARDEN GATE
+         ====================================================================== -->
+    <section id="stage-gate" class="stage-section active visible w-full max-w-lg flex-col items-center text-center">
+      <p class="font-handwriting text-3xl sm:text-4xl text-pastel-rose mb-1">
+        Happy 19 Birthday BAOBAO
+      </p>
+      <h1 class="text-xl sm:text-2xl font-semibold text-pastel-deep mb-6">
+        A surprise is waiting for you inside...
+      </h1>
+
+      <!-- Minimalist Illustrated Garden Gate + Padlock -->
+      <div id="garden-gate-scene" class="gate-perspective relative w-full max-w-sm h-72 sm:h-80 mx-auto mb-6 flex items-center justify-center">
+        <!-- Soft glowing backdrop visible as gate opens -->
+        <div class="absolute inset-4 rounded-t-full bg-gradient-to-b from-pastel-cream via-pastel-light to-pastel-pink/50 border-2 border-pastel-gold/40 shadow-inner flex flex-col items-center justify-center p-6">
+          <span class="text-3xl mb-2 animate-float">🌸</span>
+          <p class="font-handwriting text-3xl text-pastel-deep">Hello Racheli</p>
+          <p class="text-xs text-pastel-rose mt-1">Welcome!!</p>
+        </div>
+
+        <!-- Left & Right Swinging Gate Doors -->
+        <div class="relative w-full h-full flex rounded-t-full overflow-hidden shadow-xl shadow-pastel-rose/15 border-2 border-pastel-gold/60 bg-transparent">
+          <!-- Left Gate Wing -->
+          <div class="gate-wing-left w-1/2 h-full bg-pastel-cream/95 border-r border-pastel-gold/50 relative flex flex-col justify-between p-3">
+            <!-- Decorative Arches & Bars -->
+            <svg viewBox="0 0 120 260" class="w-full h-full stroke-pastel-gold fill-none" stroke-width="2.2">
+              <path d="M 15 250 L 15 65 Q 15 18 110 18" />
+              <line x1="38" y1="28" x2="38" y2="250" stroke="#F8BBD0" stroke-width="2" />
+              <line x1="65" y1="22" x2="65" y2="250" stroke="#F8BBD0" stroke-width="2" />
+              <line x1="92" y1="20" x2="92" y2="250" stroke="#F8BBD0" stroke-width="2" />
+              <line x1="10" y1="135" x2="115" y2="135" stroke="#D4AF37" stroke-width="2.5" />
+              <line x1="10" y1="225" x2="115" y2="225" stroke="#D4AF37" stroke-width="2.5" />
+              <!-- Floral filigree -->
+              <circle cx="65" cy="85" r="14" stroke="#F8BBD0" fill="#FFF5F7" />
+              <circle cx="65" cy="85" r="4" fill="#D4AF37" />
+            </svg>
+          </div>
+
+          <!-- Right Gate Wing -->
+          <div class="gate-wing-right w-1/2 h-full bg-pastel-cream/95 border-l border-pastel-gold/50 relative flex flex-col justify-between p-3">
+            <svg viewBox="0 0 120 260" class="w-full h-full stroke-pastel-gold fill-none" stroke-width="2.2">
+              <path d="M 105 250 L 105 65 Q 105 18 10 18" />
+              <line x1="28" y1="20" x2="28" y2="250" stroke="#F8BBD0" stroke-width="2" />
+              <line x1="55" y1="22" x2="55" y2="250" stroke="#F8BBD0" stroke-width="2" />
+              <line x1="82" y1="28" x2="82" y2="250" stroke="#F8BBD0" stroke-width="2" />
+              <line x1="5" y1="135" x2="110" y2="135" stroke="#D4AF37" stroke-width="2.5" />
+              <line x1="5" y1="225" x2="110" y2="225" stroke="#D4AF37" stroke-width="2.5" />
+              <!-- Floral filigree -->
+              <circle cx="55" cy="85" r="14" stroke="#F8BBD0" fill="#FFF5F7" />
+              <circle cx="55" cy="85" r="4" fill="#D4AF37" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Center Heart Padlock -->
+        <div id="gate-padlock" class="absolute z-20 flex flex-col items-center justify-center transition-all duration-500">
+          <svg width="76" height="88" viewBox="0 0 76 88" class="drop-shadow-md">
+            <!-- Shackle -->
+            <path
+              class="padlock-shackle"
+              d="M 22 38 L 22 24 C 22 12, 54 12, 54 24 L 54 38"
+              fill="none"
+              stroke="#D4AF37"
+              stroke-width="6"
+              stroke-linecap="round"
+            />
+            <!-- Padlock Body -->
+            <rect x="12" y="34" width="52" height="44" rx="14" fill="#FFD1DC" stroke="#D4AF37" stroke-width="2.5" />
+            <!-- Keyhole -->
+            <circle cx="38" cy="52" r="4.5" fill="#9E4D63" />
+            <path d="M 36 54 L 35 64 L 41 64 L 40 54 Z" fill="#9E4D63" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Password Form -->
+      <form id="gate-form" class="w-full max-w-xs bg-pastel-cream/90 backdrop-blur-sm p-5 rounded-3xl border border-pastel-blush shadow-lg shadow-pastel-rose/10">
+        <label for="gate-password" class="block text-xs font-semibold uppercase tracking-wider text-pastel-rose mb-2">
+          Enter Secret Passcode
+        </label>
+        <div class="relative mb-3">
+          <input
+            id="gate-password"
+            type="password"
+            autocomplete="off"
+            placeholder="•••••••••"
+            class="w-full px-4 py-3 rounded-2xl bg-pastel-bg border border-pastel-blush text-center font-semibold tracking-widest text-pastel-deep focus:outline-none focus:ring-2 focus:ring-pastel-rose/40 transition-all"
+          />
+          <button
+            type="button"
+            id="toggle-pw-visibility"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-pastel-rose/70 hover:text-pastel-deep px-1.5 py-1"
+            aria-label="Show or hide password"
+          >
+            Show
+          </button>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3 px-6 rounded-2xl bg-gradient-to-r from-pastel-blush to-pastel-pink hover:from-pastel-rose hover:to-pastel-blush text-pastel-deep hover:text-white font-bold text-sm shadow-md shadow-pastel-rose/15 transition-all duration-300 active:scale-95"
+        >
+          Unlock the Gate 🗝️
+        </button>
+
+        <p id="gate-feedback" class="text-xs font-medium text-pastel-rose mt-2.5 min-h-[18px] transition-opacity">
+          Hint: jachelshagtakhan@gmail.com
+        </p>
+      </form>
+    </section>
+
+    <!-- ======================================================================
+         STAGE 2: THE WONDERLAND PATH & HANDWRITTEN NOTE
+         ====================================================================== -->
+    <section id="stage-note" class="stage-section w-full max-w-2xl flex-col items-center text-center">
+      <!-- Stepping Stone Header -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pastel-cream border border-pastel-blush text-xs font-semibold text-pastel-rose mb-3 shadow-sm">
+        <span>Stop 1 of 3</span>
+        <span>•</span>
+        <span>A Note</span>
+      </div>
+
+      <h2 class="font-handwriting text-4xl sm:text-5xl text-pastel-deep mb-2">
+        A note for BAO BAO
+      </h2>
+      <p class="text-sm text-pastel-rose mb-8 max-w-md">
+        Hmm, someone left you a note... Open the seal and read it? It might be something good 🤔
+      </p>
+
+      <!-- Interactive Sealed Envelope -->
+      <div id="envelope-container" class="envelope-wrapper w-full max-w-md mx-auto mb-8" role="button" tabindex="0" aria-label="Open birthday envelope">
+        <!-- Closed Envelope Visual -->
+        <div id="closed-envelope-box" class="relative w-full h-56 sm:h-64 bg-pastel-pink rounded-3xl shadow-xl shadow-pastel-rose/15 border-2 border-pastel-blush overflow-hidden flex items-center justify-center transition-all duration-500">
+          <!-- Envelope Bottom & Side Folds (SVG) -->
+          <svg viewBox="0 0 400 250" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none z-10">
+            <polygon points="0,250 200,125 400,250" fill="#FFE4E9" stroke="#F8BBD0" stroke-width="2" />
+            <polygon points="0,0 185,130 0,250" fill="#FFD1DC" stroke="#F8BBD0" stroke-width="1.5" />
+            <polygon points="400,0 215,130 400,250" fill="#FFD1DC" stroke="#F8BBD0" stroke-width="1.5" />
+          </svg>
+
+          <!-- Top Animated Envelope Flap -->
+          <svg viewBox="0 0 400 150" preserveAspectRatio="none" class="envelope-flap absolute top-0 left-0 w-full h-36 pointer-events-none">
+            <polygon points="0,0 200,145 400,0" fill="#F8BBD0" stroke="#E598B0" stroke-width="2" />
+          </svg>
+
+          <!-- Center Gold & Rose Wax Seal -->
+          <div class="wax-seal relative z-40 w-16 h-16 rounded-full bg-gradient-to-br from-pastel-gold to-[#B8860B] border-4 border-pastel-goldLight/80 shadow-lg flex items-center justify-center animate-float">
+            <span class="font-handwriting text-2xl font-bold text-pastel-cream">R</span>
+          </div>
+
+          <span class="absolute bottom-3 z-20 text-xs font-semibold text-pastel-deep/80 bg-pastel-cream/80 px-3 py-1 rounded-full">
+            tap to open your message
+          </span>
+        </div>
+      </div>
+
+      <!-- Unfolded Handwritten Letter (Revealed smoothly when envelope opens) -->
+      <article
+        id="letter-paper"
+        class="letter-card hidden opacity-0 w-full max-w-xl bg-pastel-cream rounded-3xl p-7 sm:p-10 border border-pastel-blush shadow-xl shadow-pastel-rose/15 text-left relative mb-8"
+      >
+        <!-- Decorative Corner Heart -->
+        <div class="absolute top-5 right-6 text-pastel-blush text-2xl select-none">♡</div>
+
+        <p class="font-handwriting text-3xl sm:text-4xl text-pastel-deep mb-4">
+          HI BOOB!
+        </p>
+
+        <!-- ==================================================================
+             PLACEHOLDER MESSAGE: Edit the paragraphs below with your own words!
+             ================================================================== -->
+        <div class="font-note text-lg sm:text-xl leading-relaxed text-[#5C3A45] space-y-4">
+          <p>
+            Ik this isn't how you wanted your birthday to go, yk with finals and everything, but I'm so proud of you!!!! Seeing you work so hard even with all my distractions and my autism during our calls, makes me so glad to be able to call such an amazing person my girlfriend. I want you to know that me and JERT (6769jert.) are cheering you on for these last few days of finals. You're dealing with so much stress, but I couldn't be more proud of the effort you've put in. Still, you make time for me, even with the stress, and it makes me so happy that I can be there for you during these moments; although, I do struggle at comforting you. Anyways, I want you to know that everything will be okay BAOBAO. There's only a 4 more days until you're free from finals so FINISH STRONG! but don't let it consume you. It honestly pains me whenever I see you overloaded with stress, but ik it's cus you're really passionate about your education, and I admire that about you, but still, you don't have to chase perfection boobie, because ur already perfect, and all the things you think are flaws are a part of your perfection. You will always be perfect to me especially when: you make your silly faces and start stimming, when you randomly start twerking 😭, when you cry to a sad tiktok, when you joke about cracking jert (pls be a joke), and when you deal with my stupidness (oopsie) LOL. Anyways, thank you baby for being in my life! honestly, being with you has been the best thing that has happened this year and we've already made so many amazing memories since we started dating. I'm so happy I get to spend this special day with you: my baby forever!!! HAPPY BIRTHDAY BEEEEB! (SHOTS ON ME) MWAH!!
+          </p>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-pastel-pink/50 flex items-center justify-between">
+          <div>
+            <p class="font-handwriting text-2xl sm:text-3xl text-pastel-rose">
+              Wo ai ni BAOBAO,
+            </p>
+            <p class="font-note text-lg text-pastel-deep">
+              Jailanithe3rd
+            </p>
+          </div>
+          <span class="text-xs text-pastel-rose/70 font-sans">♥</span>
+        </div>
+      </article>
+
+      <!-- Continue Button -->
+      <button
+        id="btn-to-gallery"
+        type="button"
+        onclick="goToStage('stage-gallery')"
+        class="hidden py-3.5 px-8 rounded-full bg-pastel-rose hover:bg-pastel-deep text-white font-semibold text-sm shadow-lg shadow-pastel-rose/25 transition-all duration-300 hover:scale-105 active:scale-95"
+      >
+        Continue →
+      </button>
+    </section>
+
+    <!-- ======================================================================
+         STAGE 3: THE MEMORY LANE GALLERY
+         ====================================================================== -->
+    <section id="stage-gallery" class="stage-section w-full max-w-5xl flex-col items-center text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pastel-cream border border-pastel-blush text-xs font-semibold text-pastel-rose mb-3 shadow-sm">
+        <span>Stop 2 of 3</span>
+        <span>•</span>
+        <span>Memory Lane</span>
+      </div>
+
+      <h2 class="font-handwriting text-4xl sm:text-5xl text-pastel-deep mb-2">
+        My favourite photos of us!
+      </h2>
+      <p class="text-sm text-pastel-rose mb-8 max-w-md">
+        Some photos that I love heheheeh
+      </p>
+
+      <!-- ====================================================================
+           PHOTO GALLERY GRID
+           HOW TO ADD YOUR PHOTOS:
+           Place `photo1.jpg` through `photo6.jpg` in the exact same folder as
+           this `index.html` file! If a file isn't there yet, a pretty pastel
+           placeholder automatically displays so nothing looks broken.
+           ==================================================================== -->
+      <div id="gallery-grid" class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-10 px-2">
+        <!-- Cards are populated cleanly via JS below so captions & dates are super easy to edit -->
+      </div>
+
+      <!-- Continue to Final Surprise -->
+      <button
+        type="button"
+        onclick="goToStage('stage-cake')"
+        class="py-3.5 px-8 rounded-full bg-pastel-rose hover:bg-pastel-deep text-white font-semibold text-sm shadow-lg shadow-pastel-rose/25 transition-all duration-300 hover:scale-105 active:scale-95"
+      >
+       final surprise →
+      </button>
+    </section>
+
+    <!-- ======================================================================
+         STAGE 4: THE 19TH BIRTHDAY CAKE CELEBRATION
+         ====================================================================== -->
+    <section id="stage-cake" class="stage-section w-full max-w-2xl flex-col items-center text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pastel-cream border border-pastel-blush text-xs font-semibold text-pastel-rose mb-3 shadow-sm">
+        <span>Final Stop</span>
+        <span>•</span>
+        <span>HAPPY BIRTHDAY</span>
+      </div>
+
+      <!-- Bilingual Birthday Greeting: Chinese Characters + Pinyin + English -->
+      <div class="mb-6">
+        <h2 class="text-3xl sm:text-5xl font-bold text-pastel-deep tracking-wide mb-1">
+          生日快乐, Rachel!
+        </h2>
+        <p class="text-sm sm:text-base font-semibold tracking-widest text-pastel-rose uppercase mb-2">
+          Shēngrì kuàilè, Rachel!
+        </p>
+        <div class="inline-block bg-pastel-cream/90 border border-pastel-blush rounded-2xl px-4 py-2 shadow-sm">
+          <p class="text-base sm:text-lg font-semibold text-pastel-deep">
+            HAPPY BIRTHDAY POOKIE!!
+          </p>
+          <p class="text-xs sm:text-sm text-pastel-rose font-medium">
+            WO AI NI • U can't call me unc anymore hehe
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Minimalist Pastel-Pink Tiered Cake with "19" Candles -->
+      <div class="relative w-full max-w-xs sm:max-w-sm mx-auto pt-12 pb-4 select-none">
+        <!-- Candles Row ("1" and "9") -->
+        <div class="relative z-20 flex items-end justify-center gap-7 -mb-8 sm:-mb-9">
+          <!-- Candle "1" -->
+          <div class="flex flex-col items-center relative">
+            <div id="smoke-1" class="smoke-puff -top-6"></div>
+            <div
+              id="flame-1"
+              onclick="blowOutCandles()"
+              title="Tap to blow out candle"
+              class="candle-flame mb-1"
+            ></div>
+            <div class="w-1 h-2 bg-amber-900 rounded-full"></div>
+            <div class="px-2.5 py-0.5 rounded-lg bg-gradient-to-b from-pastel-cream to-pastel-goldLight border border-pastel-gold shadow-sm">
+              <span class="font-handwriting text-3xl font-bold text-pastel-gold leading-none">1</span>
+            </div>
+          </div>
+
+          <!-- Candle "9" -->
+          <div class="flex flex-col items-center relative">
+            <div id="smoke-2" class="smoke-puff -top-6"></div>
+            <div
+              id="flame-2"
+              onclick="blowOutCandles()"
+              title="Tap to blow out candle"
+              class="candle-flame delay mb-1"
+            ></div>
+            <div class="w-1 h-2 bg-amber-900 rounded-full"></div>
+            <div class="px-2.5 py-0.5 rounded-lg bg-gradient-to-b from-pastel-cream to-pastel-goldLight border border-pastel-gold shadow-sm">
+              <span class="font-handwriting text-3xl font-bold text-pastel-gold leading-none">9</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tiered Pastel Cake SVG -->
+        <svg viewBox="0 0 320 210" class="w-full h-auto drop-shadow-xl">
+          <!-- Top Tier -->
+          <rect x="85" y="25" width="150" height="62" rx="16" fill="#FFE4E9" stroke="#F8BBD0" stroke-width="2" />
+          <!-- Top Tier Cream Frosting Drips -->
+          <path
+            d="M 85 40 Q 100 58 115 42 Q 130 62 145 42 Q 160 60 175 42 Q 190 62 205 42 Q 220 56 235 40 L 235 35 Q 235 25 220 25 L 100 25 Q 85 25 85 35 Z"
+            fill="#FFFDF9"
+          />
+          <!-- Gold Pearl Dots on Top Tier -->
+          <circle cx="115" cy="70" r="3" fill="#D4AF37" />
+          <circle cx="145" cy="70" r="3" fill="#D4AF37" />
+          <circle cx="175" cy="70" r="3" fill="#D4AF37" />
+          <circle cx="205" cy="70" r="3" fill="#D4AF37" />
+
+          <!-- Bottom Tier -->
+          <rect x="45" y="85" width="230" height="82" rx="20" fill="#FFD1DC" stroke="#F8BBD0" stroke-width="2" />
+          <!-- Bottom Tier Cream Frosting Drips -->
+          <path
+            d="M 45 102 Q 64 124 83 104 Q 102 128 121 104 Q 140 124 159 104 Q 178 128 197 104 Q 216 124 235 104 Q 254 122 275 102 L 275 98 Q 275 85 258 85 L 62 85 Q 45 85 45 98 Z"
+            fill="#FFFDF9"
+          />
+
+          <!-- Center Heart Plaque on Cake -->
+          <path
+            d="M 160 152 C 160 152 138 137 138 125 C 138 118 144 114 150 114 C 155 114 158 117 160 120 C 162 117 165 114 170 114 C 176 114 182 118 182 125 C 182 137 160 152 160 152 Z"
+            fill="#FFFDF9"
+            stroke="#D4AF37"
+            stroke-width="1.8"
+          />
+
+          <!-- Cake Stand Plate -->
+          <rect x="20" y="167" width="280" height="12" rx="6" fill="#FFFDF9" stroke="#D4AF37" stroke-width="2" />
+          <path d="M 125 179 L 195 179 L 210 198 L 110 198 Z" fill="#F8BBD0" />
+          <rect x="95" y="196" width="130" height="8" rx="4" fill="#FFFDF9" stroke="#D4AF37" stroke-width="1.5" />
+        </svg>
+      </div>
+
+      <!-- Interactive Candle Action Button -->
+      <div id="wish-action-area" class="mt-2">
+        <button
+          id="blow-candles-btn"
+          type="button"
+          onclick="blowOutCandles()"
+          class="py-3.5 px-8 rounded-full bg-gradient-to-r from-pastel-rose to-pastel-deep text-white font-semibold text-sm shadow-lg shadow-pastel-rose/30 transition-all duration-300 hover:scale-105 active:scale-95"
+        >
+          Blow out the Candles
+        </button>
+        <p class="text-xs text-pastel-rose mt-2">
+          (Close your eyes first, then tap the button or the flames!)
+        </p>
+      </div>
+
+      <!-- Final Keepsake Message (Revealed after candles are blown out) -->
+      <div
+        id="final-keepsake-card"
+        class="hidden opacity-0 transition-all duration-700 mt-4 bg-pastel-cream/95 border-2 border-pastel-gold/50 rounded-3xl p-6 sm:p-8 shadow-xl shadow-pastel-rose/15 max-w-md"
+      >
+        <p class="font-handwriting text-3xl sm:text-4xl text-pastel-deep mb-2">
+          I know u wished for jert to crack you sigh LOL
+        </p>
+        <p class="text-sm text-[#5C3A45] leading-relaxed mb-5">
+          I hope you can enjoy this day to the fullest even though it's crammed between exams!! I love u beeb, get ready for ur gifts later heheheheh!
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onclick="relightCandles()"
+            class="px-4 py-2 rounded-full bg-pastel-light hover:bg-pastel-pink text-pastel-deep text-xs font-semibold transition-colors"
+          >
+            Relight Candles 🕯️
+          </button>
+          <button
+            type="button"
+            onclick="goToStage('stage-note')"
+            class="px-4 py-2 rounded-full bg-pastel-rose hover:bg-pastel-deep text-white text-xs font-semibold transition-colors"
+          >
+            Restart the Journey
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       LIGHTBOX MODAL FOR VIEWING MEMORIES UP CLOSE
+       ======================================================================== -->
+  <div
+    id="photo-lightbox"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-[#3D222B]/60 backdrop-blur-sm p-4"
+    onclick="closeLightbox(event)"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div
+      class="bg-pastel-cream rounded-3xl p-4 sm:p-6 max-w-lg w-full border border-pastel-blush shadow-2xl relative transform transition-all"
+      onclick="event.stopPropagation()"
+    >
+      <button
+        type="button"
+        onclick="closeLightbox()"
+        class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-pastel-rose text-white font-bold shadow-md hover:bg-pastel-deep transition-colors flex items-center justify-center"
+        aria-label="Close photo"
+      >
+        ✕
+      </button>
+
+      <div class="rounded-2xl overflow-hidden bg-pastel-bg aspect-[4/3] mb-4 flex items-center justify-center border border-pastel-pink/50">
+        <img id="lightbox-img" src="" alt="Enlarged memory" class="w-full h-full object-contain" />
+      </div>
+
+      <div class="text-center px-2">
+        <p id="lightbox-date" class="text-xs font-semibold uppercase tracking-wider text-pastel-rose mb-1"></p>
+        <p id="lightbox-caption" class="font-handwriting text-2xl sm:text-3xl text-pastel-deep"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT LOGIC
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. CUSTOMIZABLE PHOTO GALLERY DATA
+       Edit the `src`, `date`, and `caption` below for Rachel's 6 memories!
+       Just drop `photo1.jpg` ... `photo6.jpg` into the same folder as index.html.
+       ======================================================================== */
+    const MEMORIES = [
+      {
+        src: 'photo1.JPEG',
+        date: 'First Photo tgt • Jul. 9th 2026',
+        caption: 'The beginning of a camera roll filled with u ♥',
+        tilt: '-rotate-2'
+      },
+      {
+        src: 'photo2.JPEG',
+        date: '🐝 • Aug 5th 2026',
+        caption: 'Rachel Shi will u let me bumblebee ur bf (also first crackage)',
+        tilt: 'rotate-1'
+      },
+      {
+        src: 'photo3.JPEG',
+        date: 'SWAG • Sep 2nd 2026',
+        caption: 'RING MAKING, hehehe u planned it u so cute',
+        tilt: '-rotate-1'
+      },
+      {
+        src: 'photo4.JPEG',
+        date: 'painting • Aug 25th 2026',
+        caption: 'U in my room forever heeheh!',
+        tilt: 'rotate-2'
+      },
+      {
+        src: 'photo5.JPEG',
+        date: 'cuties • Nov 3rd 2026',
+        caption: 'wo men hao ke ai',
+        tilt: '-rotate-2'
+      },
+      {
+        src: 'photo6.JPEG',
+        date: 'Ik u want me • Dec 14th 2026',
+        caption: 'Beeb im all yours, no need to grab 😭',
+        tilt: 'rotate-1'
+      }
+    ];
+
+    /* Clean Pastel SVG Fallback if photo1.jpg - photo6.jpg aren't added yet */
+    function createFallbackSVG(index) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
+          <defs>
+            <linearGradient id="g${index}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFE4E9"/>
+              <stop offset="100%" stop-color="#FFD1DC"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="450" fill="url(#g${index})"/>
+          <circle cx="300" cy="185" r="46" fill="#FFFDF9" opacity="0.85"/>
+          <text x="300" y="196" text-anchor="middle" font-size="34" fill="#C26D82">📷</text>
+          <text x="300" y="268" text-anchor="middle" font-family="sans-serif" font-weight="600" font-size="20" fill="#9E4D63">
+            photo${index + 1}.jpg
+          </text>
+          <text x="300" y="298" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#C26D82">
+            Drop your photo in the folder to display it here
+          </text>
+        </svg>
+      `;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    /* Render the 6 Polaroid Cards */
+    function renderGallery() {
+      const grid = document.getElementById('gallery-grid');
+      grid.innerHTML = '';
+
+      MEMORIES.forEach((item, idx) => {
+        const fallbackUrl = createFallbackSVG(idx);
+        const card = document.createElement('div');
+        card.className = `polaroid-card cursor-pointer ${item.tilt}`;
+        card.onclick = () => openLightbox(item.src, fallbackUrl, item.date, item.caption);
+
+        card.innerHTML = `
+          <div class="w-full aspect-[4/3] rounded-xl overflow-hidden bg-pastel-light mb-3 border border-pastel-pink/40">
+            <img
+              src="${item.src}"
+              alt="${item.caption}"
+              onerror="this.onerror=null; this.src='${fallbackUrl}';"
+              class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+            />
+          </div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-pastel-rose mb-0.5">
+            ${item.date}
+          </p>
+          <p class="font-handwriting text-2xl text-pastel-deep leading-snug">
+            ${item.caption}
+          </p>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    /* ========================================================================
+       2. FLOATING PETALS GENERATOR
+       ======================================================================== */
+    function initPetals() {
+      const container = document.getElementById('petals-container');
+      const petalCount = 16;
+
+      for (let i = 0; i < petalCount; i++) {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        const size = Math.random() * 12 + 10;
+        petal.style.width = `${size}px`;
+        petal.style.height = `${size * 0.8}px`;
+        petal.style.left = `${Math.random() * 100}vw`;
+        petal.style.animationDuration = `${Math.random() * 8 + 9}s`;
+        petal.style.animationDelay = `${Math.random() * 8}s`;
+        container.appendChild(petal);
+      }
+    }
+
+/* ========================================================================
+       3. CUSTOM AUDIO PLAYER CONTROLS & COLLAPSE TOGGLE
+       ======================================================================== */
+    const bgMusic = document.getElementById('bg-music');
+    const musicToggleBtn = document.getElementById('music-toggle-btn');
+    const audioPlayerBody = document.getElementById('audio-player-body');
+    const musicToggleIcon = document.getElementById('music-toggle-icon');
+    const audioPlayBtn = document.getElementById('audio-play-btn');
+    const audioPlayIcon = document.getElementById('audio-play-icon');
+    const audioStatusText = document.getElementById('audio-status-text');
+    const audioTimeDisplay = document.getElementById('audio-time-display');
+    const audioProgressBar = document.getElementById('audio-progress-bar');
+    const audioProgressFill = document.getElementById('audio-progress-fill');
+    const musicStatusDot = document.getElementById('music-status-dot');
+    let musicOpen = true;
+
+    function formatAudioTime(seconds) {
+      if (!isFinite(seconds) || seconds < 0) return '0:00';
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function updateAudioUI(isPlaying) {
+      if (isPlaying) {
+        audioPlayIcon.textContent = '❚❚';
+        audioPlayIcon.classList.remove('ml-0.5');
+        audioStatusText.textContent = 'Now playing ♪';
+        musicStatusDot.classList.add('animate-pulse');
+      } else {
+        audioPlayIcon.textContent = '▶';
+        audioPlayIcon.classList.add('ml-0.5');
+        audioStatusText.textContent = 'Paused';
+        musicStatusDot.classList.remove('animate-pulse');
+      }
+    }
+
+    function startBackgroundMusic() {
+      if (!bgMusic) return;
+      const playPromise = bgMusic.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            updateAudioUI(true);
+          })
+          .catch(() => {
+            updateAudioUI(false);
+            audioStatusText.textContent = 'Tap play to listen ♪';
+          });
+      } else {
+        updateAudioUI(true);
+      }
+    }
+
+    audioPlayBtn.addEventListener('click', () => {
+      if (bgMusic.paused) {
+        startBackgroundMusic();
+      } else {
+        bgMusic.pause();
+        updateAudioUI(false);
+      }
+    });
+
+    bgMusic.addEventListener('loadedmetadata', () => {
+      audioTimeDisplay.textContent = `0:00 / ${formatAudioTime(bgMusic.duration)}`;
+    });
+
+    bgMusic.addEventListener('timeupdate', () => {
+      const current = bgMusic.currentTime || 0;
+      const duration = bgMusic.duration || 0;
+      const percent = duration > 0 ? (current / duration) * 100 : 0;
+      audioProgressFill.style.width = `${percent}%`;
+      audioProgressBar.setAttribute('aria-valuenow', String(Math.round(percent)));
+      audioTimeDisplay.textContent = `${formatAudioTime(current)} / ${formatAudioTime(duration)}`;
+    });
+
+    bgMusic.addEventListener('error', () => {
+      audioStatusText.textContent = 'File not found: check song.mp3';
+      audioStatusText.classList.add('text-red-500');
+      updateAudioUI(false);
+    });
+
+    audioProgressBar.addEventListener('click', (e) => {
+      if (!isFinite(bgMusic.duration) || bgMusic.duration <= 0) return;
+      const rect = audioProgressBar.getBoundingClientRect();
+      const clickRatio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      bgMusic.currentTime = clickRatio * bgMusic.duration;
+    });
+
+    musicToggleBtn.addEventListener('click', () => {
+      musicOpen = !musicOpen;
+      audioPlayerBody.style.display = musicOpen ? 'block' : 'none';
+      musicToggleIcon.textContent = musicOpen ? 'Hide' : 'Open';
+      musicToggleBtn.setAttribute('aria-expanded', String(musicOpen));
+    });
+
+    /* ========================================================================
+       4. STAGE 1: GATE PASSWORD LOGIC (`67jert69.`)
+       ======================================================================== */
+    const SECRET_PASSCODE = '67jert69.';
+    const gateForm = document.getElementById('gate-form');
+    const gateInput = document.getElementById('gate-password');
+    const gateFeedback = document.getElementById('gate-feedback');
+    const togglePwBtn = document.getElementById('toggle-pw-visibility');
+
+    togglePwBtn.addEventListener('click', () => {
+      const isPassword = gateInput.type === 'password';
+      gateInput.type = isPassword ? 'text' : 'password';
+      togglePwBtn.textContent = isPassword ? 'Hide' : 'Show';
+    });
+
+    gateForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = gateInput.value.trim();
+
+      if (entered === SECRET_PASSCODE) {
+        // Trigger background music immediately inside the user submit gesture
+        startBackgroundMusic();
+
+        // Success! Unlock padlock, swing doors open, transition into Wonderland
+        gateFeedback.textContent = 'Unlocked! PERIOD OKIE SMARTIE';
+        gateFeedback.classList.remove('text-red-500');
+        gateFeedback.classList.add('text-pastel-deep');
+
+        const padlock = document.getElementById('gate-padlock');
+        const scene = document.getElementById('garden-gate-scene');
+
+        padlock.classList.add('padlock-unlocked');
+
+        setTimeout(() => {
+          padlock.style.opacity = '0';
+          scene.classList.add('gate-open');
+        }, 400);
+
+        setTimeout(() => {
+          document.getElementById('wonderland-nav').classList.remove('hidden');
+          goToStage('stage-note');
+        }, 1850);
+      } else {
+        // Wrong password: gentle shake & hint
+        gateForm.classList.remove('animate-shake');
+        void gateForm.offsetWidth; // trigger reflow
+        gateForm.classList.add('animate-shake');
+
+        gateFeedback.textContent = "Remember, @jachelshagtakhan, and also perioduhh periodahh";
+        gateFeedback.classList.add('text-red-500');
+        gateInput.focus();
+      }
+    });
+
+    /* ========================================================================
+       5. STAGE NAVIGATION HELPER
+       ======================================================================== */
+    function goToStage(stageId) {
+      const sections = document.querySelectorAll('.stage-section');
+      sections.forEach((sec) => {
+        sec.classList.remove('visible');
+        setTimeout(() => {
+          if (!sec.classList.contains('visible')) {
+            sec.classList.remove('active');
+          }
+        }, 400);
+      });
+
+      const target = document.getElementById(stageId);
+      setTimeout(() => {
+        target.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        requestAnimationFrame(() => {
+          target.classList.add('visible');
+        });
+      }, 410);
+
+      // Update active nav pill
+      document.querySelectorAll('.nav-pill').forEach((pill) => {
+        if (pill.dataset.nav === stageId) {
+          pill.classList.add('bg-pastel-pink', 'text-pastel-deep');
+        } else {
+          pill.classList.remove('bg-pastel-pink', 'text-pastel-deep');
+        }
+      });
+    }
+
+    /* ========================================================================
+       6. STAGE 2: INTERACTIVE ENVELOPE OPENING
+       ======================================================================== */
+    const envelopeContainer = document.getElementById('envelope-container');
+    const letterPaper = document.getElementById('letter-paper');
+    const btnToGallery = document.getElementById('btn-to-gallery');
+    let envelopeOpened = false;
+
+    function openEnvelope() {
+      if (envelopeOpened) return;
+      envelopeOpened = true;
+
+      envelopeContainer.classList.add('opened');
+
+      setTimeout(() => {
+        envelopeContainer.style.display = 'none';
+        letterPaper.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          letterPaper.classList.remove('opacity-0');
+          letterPaper.classList.add('opacity-100');
+        });
+        btnToGallery.classList.remove('hidden');
+      }, 650);
+    }
+
+    envelopeContainer.addEventListener('click', openEnvelope);
+    envelopeContainer.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openEnvelope();
+      }
+    });
+
+    /* ========================================================================
+       7. STAGE 3: LIGHTBOX MODAL CONTROLS
+       ======================================================================== */
+    const lightbox = document.getElementById('photo-lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxDate = document.getElementById('lightbox-date');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+
+    function openLightbox(src, fallbackUrl, date, caption) {
+      lightboxImg.onerror = () => {
+        lightboxImg.onerror = null;
+        lightboxImg.src = fallbackUrl;
+      };
+      lightboxImg.src = src;
+      lightboxDate.textContent = date;
+      lightboxCaption.textContent = caption;
+
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+    }
+
+    function closeLightbox(event) {
+      if (!event || event.target === lightbox) {
+        lightbox.classList.add('hidden');
+        lightbox.classList.remove('flex');
+      }
+    }
+
+    /* ========================================================================
+       8. STAGE 4: BLOW OUT CANDLES & PASTEL CONFETTI CELEBRATION
+       ======================================================================== */
+    let candlesBlown = false;
+
+    function blowOutCandles() {
+      if (candlesBlown) return;
+      candlesBlown = true;
+
+      // Extinguish both flames
+      document.getElementById('flame-1').classList.add('blown-out');
+      document.getElementById('flame-2').classList.add('blown-out');
+
+      // Trigger gentle smoke puffs
+      document.getElementById('smoke-1').classList.add('smoke-active');
+      document.getElementById('smoke-2').classList.add('smoke-active');
+
+      // Launch celebratory pastel confetti burst
+      if (typeof confetti === 'function') {
+        const pastelColors = ['#FFD1DC', '#F8BBD0', '#D4AF37', '#FFFDF9', '#FF9EB5'];
+        confetti({
+          particleCount: 90,
+          spread: 75,
+          origin: { y: 0.6 },
+          colors: pastelColors
+        });
+        setTimeout(() => {
+          confetti({
+            particleCount: 60,
+            angle: 60,
+            spread: 55,
+            origin: { x: 0 },
+            colors: pastelColors
+          });
+          confetti({
+            particleCount: 60,
+            angle: 120,
+            spread: 55,
+            origin: { x: 1 },
+            colors: pastelColors
+          });
+        }, 300);
+      }
+
+      // Reveal final keepsake message
+      setTimeout(() => {
+        document.getElementById('wish-action-area').classList.add('hidden');
+        const keepsake = document.getElementById('final-keepsake-card');
+        keepsake.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          keepsake.classList.remove('opacity-0');
+          keepsake.classList.add('opacity-100');
+        });
+      }, 500);
+    }
+
+    function relightCandles() {
+      candlesBlown = false;
+      document.getElementById('flame-1').classList.remove('blown-out');
+      document.getElementById('flame-2').classList.remove('blown-out');
+      document.getElementById('smoke-1').classList.remove('smoke-active');
+      document.getElementById('smoke-2').classList.remove('smoke-active');
+
+      document.getElementById('final-keepsake-card').classList.add('hidden', 'opacity-0');
+      document.getElementById('wish-action-area').classList.remove('hidden');
+    }
+
+    /* Initialize on Load */
+    window.addEventListener('DOMContentLoaded', () => {
+      initPetals();
+      renderGallery();
+    });
+  </script>
+</body>
+</html>
